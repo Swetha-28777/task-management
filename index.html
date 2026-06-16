@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Task Manager</title>
+</head>
+
+<body>
+
+<h2>Task Manager</h2>
+
+<input type="text" id="taskInput" placeholder="Enter Task">
+
+<button onclick="addTask()">
+Add Task
+</button>
+
+<ul id="taskList"></ul>
+
+<script>
+
+const API = "http://localhost:5000/tasks";
+
+async function loadTasks()
+{
+    const response = await fetch(API);
+    const tasks = await response.json();
+
+    let output = "";
+
+    tasks.forEach(task =>
+    {
+        output += `
+        <li>
+        ${task.title}
+        <button onclick="deleteTask(${task.id})">
+        Delete
+        </button>
+        </li>`;
+    });
+
+    document.getElementById("taskList").innerHTML = output;
+}
+
+async function addTask()
+{
+    const title =
+    document.getElementById("taskInput").value;
+
+    await fetch(API,
+    {
+        method:"POST",
+        headers:
+        {
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify({title})
+    });
+
+    document.getElementById("taskInput").value = "";
+
+    loadTasks();
+}
+
+async function deleteTask(id)
+{
+    await fetch(API + "/" + id,
+    {
+        method:"DELETE"
+    });
+
+    loadTasks();
+}
+
+loadTasks();
+
+</script>
+
+</body>
+</html>
